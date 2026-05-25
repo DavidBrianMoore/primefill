@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "PrimeFill: Premium Video Zoom & Ambient Glow",
+  "version": "1.0",
+  "description": "Force Prime Video and other players to fill your screen perfectly. Includes Ambilight Ambient Glow, custom zooming, and aspect ratio stretch options.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon.svg",
+      "48": "icons/icon.svg",
+      "128": "icons/icon.svg"
+    }
+  },
+  "icons": {
+    "16": "icons/icon.svg",
+    "48": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

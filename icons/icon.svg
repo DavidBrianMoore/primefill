@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Master violet/cyan glow gradient -->
+    <linearGradient id="glow-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    
+    <!-- Shadow filter for beautiful neon glow -->
+    <filter id="neon-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Ambient Glow Backdrop Waves -->
+  <path d="M20,64 C20,30 40,20 64,20 C88,20 108,30 108,64 C108,98 88,108 64,108 C40,108 20,98 20,64 Z" 
+        fill="url(#glow-grad)" 
+        opacity="0.3" 
+        filter="url(#neon-glow)" />
+
+  <!-- Outer Display Frame -->
+  <rect x="18" y="32" width="92" height="60" rx="10" ry="10" 
+        fill="#09090b" 
+        stroke="url(#glow-grad)" 
+        stroke-width="3" 
+        filter="url(#neon-glow)" />
+
+  <!-- Inner Screen Layer -->
+  <rect x="23" y="37" width="82" height="50" rx="6" ry="6" 
+        fill="#121214" />
+
+  <!-- Cinema Dynamic Play/Arrow Symbol representing Zoom / Expansion -->
+  <path d="M52,48 L82,62 L52,76 Z" 
+        fill="url(#glow-grad)" 
+        filter="url(#neon-glow)" />
+        
+  <!-- Glowing Screen Ratio Expand brackets -->
+  <path d="M30,45 L30,41 L34,41" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <path d="M98,45 L98,41 L94,41" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <path d="M30,79 L30,83 L34,83" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <path d="M98,79 L98,83 L94,83" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" fill="none" />
+</svg>

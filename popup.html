@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CinemaFlow Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-area">
+        <span class="icon-glow"></span>
+        <h1 class="logo-text">Prime<span>Fill</span></h1>
+      </div>
+      <div class="status-indicator" id="status-container">
+        <span class="status-dot pulsing"></span>
+        <span class="status-text" id="status-text">Scanning Tab...</span>
+      </div>
+    </header>
+
+    <!-- Content Dashboard -->
+    <main class="dashboard">
+      <!-- Glow Section -->
+      <section class="control-card ambient-glow-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-icon glow-icon"></span>
+            <h2>Ambient Glow</h2>
+          </div>
+          <label class="switch-toggle" id="glow-toggle-label">
+            <input type="checkbox" id="glow-enabled">
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+        
+        <div class="collapsible-content" id="glow-settings">
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label">Blur Radius</span>
+              <span class="slider-value" id="blur-val">50px</span>
+            </div>
+            <input type="range" id="glow-blur" min="10" max="100" value="50">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label">Glow Opacity</span>
+              <span class="slider-value" id="opacity-val">80%</span>
+            </div>
+            <input type="range" id="glow-opacity" min="10" max="100" value="80">
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Controls Section -->
+      <section class="control-card video-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-icon aspect-icon"></span>
+            <h2>Screen Layout</h2>
+          </div>
+        </div>
+
+        <!-- Layout presets -->
+        <div class="preset-selector">
+          <button class="preset-btn active" data-mode="contain" id="preset-fit">
+            <span class="btn-label">Fit</span>
+            <span class="btn-subtext">Letterbox</span>
+          </button>
+          <button class="preset-btn" data-mode="cover" id="preset-fill">
+            <span class="btn-label">Fill</span>
+            <span class="btn-subtext">Crop Edge</span>
+          </button>
+          <button class="preset-btn" data-mode="fill" id="preset-stretch">
+            <span class="btn-label">Stretch</span>
+            <span class="btn-subtext">Distort</span>
+          </button>
+        </div>
+
+        <!-- Custom Scaling Zoom -->
+        <div class="slider-group zoom-group">
+          <div class="slider-header">
+            <span class="slider-label">Smart Zoom</span>
+            <span class="slider-value" id="zoom-val">100%</span>
+          </div>
+          <input type="range" id="video-zoom" min="100" max="200" value="100">
+          <p class="slider-tip">Zoom to crop out hardcoded black borders</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>PrimeFill Premium Edition • Live Sync</p>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

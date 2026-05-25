@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrimeFill Sandbox - Premium Video Testing Ground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cinematic: hsl(240, 20%, 3%);
+      --bg-card: hsl(240, 10%, 8%);
+      --accent: hsl(262, 85%, 62%);
+      --accent-glow: hsla(262, 85%, 62%, 0.35);
+      --accent-cyan: hsl(190, 100%, 48%);
+      --accent-cyan-glow: hsla(190, 100%, 48%, 0.25);
+      --text-white: hsl(0, 0%, 98%);
+      --text-gray: hsl(240, 6%, 65%);
+      --border: hsla(240, 10%, 20%, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-cinematic);
+      color: var(--text-white);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Premium Prime Video-style Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 40px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+
+    .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .brand span {
+      color: var(--accent-cyan);
+      text-shadow: 0 0 10px var(--accent-cyan-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+      font-size: 0.95rem;
+      color: var(--text-gray);
+    }
+
+    .nav-links li {
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links li:hover, .nav-links li.active {
+      color: var(--text-white);
+    }
+
+    /* Sandbox Container */
+    .sandbox-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 30px;
+      padding: 90px 40px 40px;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Cinematic Theater (Player Area) */
+    .theater-area {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .player-window-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9; /* Standard wide display */
+      background-color: #000;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Injected Glow Canvas and Video Elements will test here */
+    .player-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    video {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain; /* Default */
+      border-radius: 4px;
+      transition: transform 0.1s linear;
+    }
+
+    /* Mock Cinematic Interface Overlays */
+    .video-overlay-text {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Video controls mock UI */
+    .player-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 15;
+    }
+
+    .player-window-wrapper:hover .player-controls {
+      opacity: 1;
+    }
+
+    .scrub-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .scrub-progress {
+      width: 40%;
+      height: 100%;
+      background: var(--accent-cyan);
+      border-radius: 2px;
+      box-shadow: 0 0 8px var(--accent-cyan-glow);
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .controls-left, .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .play-btn {
+      background: var(--text-white);
+      color: var(--bg-cinematic);
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s ease;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* Mock Letterbox / Aspect Aspect Ratio Toggle Control inside simulated video feed */
+    /* This simulates wide or thin movies */
+    .aspect-simulators {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .sim-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-gray);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    .sim-btn:hover, .sim-btn.active {
+      border-color: var(--accent-cyan);
+      color: var(--text-white);
+      box-shadow: 0 0 10px var(--accent-cyan-glow);
+    }
+
+    /* Side Control Panel (Extension Simulator) */
+    .sidebar-controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      height: fit-content;
+    }
+
+    .sidebar-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .sidebar-header p {
+      font-size: 0.8rem;
+      color: var(--text-gray);
+      margin-top: 4px;
+    }
+
+    .info-box {
+      background: hsla(262, 85%, 62%, 0.08);
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .info-box strong {
+      color: var(--accent-cyan);
+    }
+
+    /* Quick Guide Box */
+    .instructions-card {
+      background: hsla(190, 100%, 48%, 0.04);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .instructions-card h3 {
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
+    }
+
+    .instructions-card ol {
+      padding-left: 16px;
+    }
+
+    .instructions-card li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="brand">Prime<span>Fill</span> Sandbox</div>
+    <ul class="nav-links">
+      <li class="active">Simulated Player</li>
+      <li>Documentation</li>
+      <li>Extension Status</li>
+    </ul>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="sandbox-container">
+    
+    <!-- Theater Area -->
+    <main class="theater-area">
+      <div class="player-window-wrapper">
+        <div class="player-container">
+          <!-- Video Element playing beautiful open-source cinematic clip -->
+          <video id="test-video" loop muted autoplay>
+            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+
+          <div class="video-overlay-text" id="overlay-res">Simulated Video Feed (16:9 Aspect Container)</div>
+
+          <!-- Video Controls Mock -->
+          <div class="player-controls">
+            <div class="scrub-bar">
+              <div class="scrub-progress"></div>
+            </div>
+            <div class="controls-row">
+              <div class="controls-left">
+                <button class="play-btn" id="play-pause-btn">II</button>
+                <span>Live Feed</span>
+              </div>
+              <div class="controls-right">
+                <span>1080p Ultra HD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aspect Ratio Simulators to test the Extension zooming features -->
+      <section>
+        <h3 style="font-size: 1rem; margin-bottom: 10px; color: var(--text-gray);">Step 1: Choose a Cinematic Video Format to Simulate</h3>
+        <div class="aspect-simulators">
+          <button class="sim-btn active" id="mode-16-9">Standard (16:9 Video)</button>
+          <button class="sim-btn" id="mode-21-9">Ultrawide Cinematic (21:9 Letterbox)</button>
+          <button class="sim-btn" id="mode-4-3">Classic Box (4:3 Pillarbox)</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Side Control Panel -->
+    <aside class="sidebar-controls">
+      <div class="sidebar-header">
+        <h2>Developer Controls</h2>
+        <p>Interact with the test sandbox environment</p>
+      </div>
+
+      <div class="info-box">
+        <p><strong>Extension Sandbox:</strong> Once you load this extension folder, you can click on the <strong>PrimeFill extension icon</strong> in the Chrome toolbar to interactively test zooming, stretching, and the immersive <strong>Ambient Glow</strong> backdrop in real-time!</p>
+      </div>
+
+      <div class="instructions-card">
+        <h3>How to Load Extension:</h3>
+        <ol>
+          <li>Open a new tab and go to <code>chrome://extensions</code></li>
+          <li>Turn on <strong>Developer Mode</strong> (top right switch)</li>
+          <li>Click <strong>Load Unpacked</strong> (top left button)</li>
+          <li>Select folder: <code>c:\Projects\Video Zoom</code></li>
+          <li>Come back to this page and play with the slider popup!</li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // Local Sandbox Interactivity Script
+    const video = document.getElementById("test-video");
+    const playPauseBtn = document.getElementById("play-pause-btn");
+    const overlayRes = document.getElementById("overlay-res");
+
+    // Play/Pause Action
+    playPauseBtn.addEventListener("click", () => {
+      if (video.paused) {
+        video.play();
+        playPauseBtn.textContent = "II";
+      } else {
+        video.pause();
+        playPauseBtn.textContent = "▶";
+      }
+    });
+
+    // Simulate Letterbox formats by dynamically sizing the video element within container
+    const mode169Btn = document.getElementById("mode-16-9");
+    const mode219Btn = document.getElementById("mode-21-9");
+    const mode43Btn = document.getElementById("mode-4-3");
+    const simButtons = [mode169Btn, mode219Btn, mode43Btn];
+
+    mode169Btn.addEventListener("click", () => {
+      setActiveSimButton(mode169Btn);
+      video.style.width = "100%";
+      video.style.height = "100%";
+      overlayRes.textContent = "Simulated Video Feed: Standard Full 16:9 Format";
+    });
+
+    mode219Btn.addEventListener("click", () => {
+      setActiveSimButton(mode219Btn);
+      // Simulates letterbox (21:9 video content inside 16:9, has hardcoded top/bottom bars)
+      video.style.width = "100%";
+      video.style.height = "75%";
+      overlayRes.textContent = "Simulated Video Feed: Ultrawide Cinematic (21:9 Letterbox)";
+    });
+
+    mode43Btn.addEventListener("click", () => {
+      setActiveSimButton(mode43Btn);
+      // Simulates pillarbox (4:3 video content inside 16:9, has hardcoded side bars)
+      video.style.width = "75%";
+      video.style.height = "100%";
+      overlayRes.textContent = "Simulated Video Feed: Classic Box (4:3 Pillarbox)";
+    });
+
+    function setActiveSimButton(activeBtn) {
+      simButtons.forEach(btn => btn.classList.remove("active"));
+      activeBtn.classList.add("active");
+    }
+
+    // Auto update progress bar mock
+    setInterval(() => {
+      if (!video.paused && video.duration) {
+        const pct = (video.currentTime / video.duration) * 100;
+        document.querySelector(".scrub-progress").style.width = pct + "%";
+      }
+    }, 100);
+  </script>
+</body>
+</html>
