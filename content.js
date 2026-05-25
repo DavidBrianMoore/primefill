@@ -71,16 +71,30 @@
     const videos = document.querySelectorAll("video");
     let targetVideo = null;
 
-    // Find the primary video element (avoid tiny preview thumbnails)
-    for (let video of videos) {
-      if (video.offsetWidth > 200 && video.offsetHeight > 200) {
-        targetVideo = video;
-        break;
+    if (videos.length === 1) {
+      targetVideo = videos[0];
+    } else if (videos.length > 1) {
+      // Find the primary video element (avoid tiny preview thumbnails, check size & visibility)
+      let maxArea = 0;
+      for (let video of videos) {
+        const area = video.offsetWidth * video.offsetHeight;
+        if (area > maxArea) {
+          maxArea = area;
+          targetVideo = video;
+        }
+      }
+      // Fallback if elements have 0 offset size (e.g. loading)
+      if (!targetVideo) {
+        targetVideo = videos[0];
       }
     }
 
-    if (targetVideo && targetVideo !== activeVideo) {
-      console.log("PrimeFill: New active video element detected:", targetVideo);
+    // Check if the target is different or if the current active video is detached/deleted (SPA-compliant)
+    const isNew = targetVideo && targetVideo !== activeVideo;
+    const isDetached = activeVideo && !activeVideo.isConnected;
+
+    if (isNew || isDetached) {
+      console.log("PrimeFill: Active video element bound/updated:", targetVideo);
       activeVideo = targetVideo;
       
       // Reset state for new video
@@ -90,16 +104,18 @@
       setupAmbientGlow();
       manageGlowEngine();
 
-      // Listen for play/pause to throttle the glow loop
-      activeVideo.addEventListener("play", startGlowLoop);
-      activeVideo.addEventListener("pause", stopGlowLoop);
-      activeVideo.addEventListener("ended", stopGlowLoop);
+      if (activeVideo) {
+        // Listen for play/pause to throttle the glow loop
+        activeVideo.addEventListener("play", startGlowLoop);
+        activeVideo.addEventListener("pause", stopGlowLoop);
+        activeVideo.addEventListener("ended", stopGlowLoop);
+      }
     }
   }
 
   function findAndApplyToVideo() {
     detectVideo();
-    if (activeVideo) {
+    if (activeVideo && activeVideo.isConnected) {
       applyStyles();
       manageGlowEngine();
     }
@@ -107,6 +123,14 @@
 
   // Apply visual overrides (Zoom, Aspect Ratio, Stretch) to the Video tag
   function applyStyles() {
+    if (activeVideo && !activeVideo.isConnected) {
+      activeVideo = null;
+    }
+
+    if (!activeVideo) {
+      detectVideo();
+    }
+
     if (!activeVideo) return;
 
     // Scale mapping
@@ -200,6 +224,18 @@
 
   // Enable/Disable glow rendering loop
   function manageGlowEngine() {
+    if (activeVideo && !activeVideo.isConnected) {
+      activeVideo = null;
+    }
+
+    if (!activeVideo) {
+      detectVideo();
+    }
+
+    if (!glowCanvas) {
+      setupAmbientGlow();
+    }
+
     if (!glowCanvas) return;
 
     if (config.glowEnabled && activeVideo) {
@@ -210,7 +246,7 @@
       
       startGlowLoop();
     } else {
-      glowCanvas.style.display = "none";
+      if (glowCanvas) glowCanvas.style.display = "none";
       stopGlowLoop();
     }
   }
